@@ -1,0 +1,15 @@
+Redwood Freight - Accounts Receivable
+Sample Road 24, Sampletown
+
+BILL TO: Sample Customer Ltd, Example Road 1, Sampletown
+
+Invoice # RW-0613
+Invoice date: 7 September 2026
+Due date: 7 October 2026
+Purchase order: PO-1014
+
+Subtotal: 21,363,636 VND
+Tax: 2,136,364 VND
+Amount due: 23,500,000 VND
+
+Bank: Sample Bank, IBAN XX00 TEST 0000 0000

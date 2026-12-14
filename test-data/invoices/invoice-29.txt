@@ -1,0 +1,15 @@
+Saffron Lane Bakery - Accounts Receivable
+Sample Road 39, Sampletown
+
+BILL TO: Sample Customer Ltd, Example Road 1, Sampletown
+
+Invoice # A9-44
+Invoice date: 31/10/2026
+Due date: 30/11/2026
+Purchase order: PO-1029
+
+Subtotal: 1,705.00 USD
+Tax: 170.50 USD
+Amount due: 1,875.50 USD
+
+Bank: Sample Bank, IBAN XX00 TEST 0000 0000

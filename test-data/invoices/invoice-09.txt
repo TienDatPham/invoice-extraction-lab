@@ -1,0 +1,15 @@
+Fernhill Garden Centre - Accounts Receivable
+Sample Road 19, Sampletown
+
+BILL TO: Sample Customer Ltd, Example Road 1, Sampletown
+
+Invoice # 30415
+Invoice date: November 2, 2026
+Due date: December 2, 2026
+Purchase order: PO-1009
+
+Subtotal: 895.45 USD
+Tax: 89.55 USD
+Amount due: 985.00 USD
+
+Bank: Sample Bank, IBAN XX00 TEST 0000 0000

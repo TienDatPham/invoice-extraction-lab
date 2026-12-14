@@ -1,0 +1,11 @@
+Harbor & Pine Catering
+Sample Road 14, Sampletown
+
+Invoice number: A-7781
+Invoice date: August 30, 2026
+Payment terms: 30 days
+
+Description: Services rendered
+Subtotal: 282.27 USD
+Tax (10%): 28.23 USD
+Total: USD 310.50

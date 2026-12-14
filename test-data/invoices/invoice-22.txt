@@ -1,0 +1,11 @@
+Alpenrose Chocolates
+Sample Road 32, Sampletown
+
+Invoice number: CH-2231
+Invoice date: 14 Aug 2026
+Payment terms: 30 days
+
+Description: Services rendered
+Subtotal: 581.82 CHF
+Tax (10%): 58.18 CHF
+Total: 640.00 CHF

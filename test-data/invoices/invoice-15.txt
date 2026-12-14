@@ -1,0 +1,5 @@
+INVOICE
+Stonegate Printing
+Sample Road 25, Sampletown
+Date: 12 Oct 2026
+Total due: 560.00 EUR

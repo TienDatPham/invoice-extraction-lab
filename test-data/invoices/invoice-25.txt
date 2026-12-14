@@ -1,0 +1,11 @@
+Copperleaf Studio
+Sample Road 35, Sampletown
+
+Invoice number: INV-2026-0107
+Invoice date: 2026-11-18
+Payment terms: 30 days
+
+Description: Services rendered
+Subtotal: 3,000.00 EUR
+Tax (10%): 300.00 EUR
+Total: 3,300.00 EUR

@@ -1,0 +1,31 @@
+file,invoice_no,supplier_name,invoice_date,currency,total_amount,expected_status,expected_outcome,duplicate_of,expected_note
+invoice-01.txt,4711,Brightwater Supplies Ltd,2026-11-12,EUR,1190.00,ok,saved,,
+invoice-02.txt,INV-2026-0042,Kestrel Office Goods,2026-10-05,USD,89.90,ok,saved,,
+invoice-03.txt,10023,Lumen Print Works,2026-09-18,EUR,2450.75,ok,saved,,
+invoice-04.txt,A-7781,Harbor & Pine Catering,2026-08-30,USD,310.50,ok,saved,,
+invoice-05.txt,5530,Orchid Valley Logistics,2026-10-25,EUR,7200.00,ok,saved,,
+invoice-06.txt,INV-0099,Quartz Software Services,2026-07-14,USD,1500.00,ok,saved,,
+invoice-07.txt,2026-117,Maple Row Stationery,2026-06-03,EUR,64.20,ok,saved,,
+invoice-08.txt,88-12,Tidewell Cleaning Co.,2026-05-19,VND,4500000.00,ok,saved,,
+invoice-09.txt,30415,Fernhill Garden Centre,2026-11-02,USD,985.00,ok,saved,,
+invoice-10.txt,FH-2208,Copperleaf Studio,2026-04-27,EUR,12400.00,ok,saved,,
+invoice-11.txt,3302,Ironbridge Tools Ltd,2026-03-09,EUR,275.00,ok,saved,,
+invoice-12.txt,INV-5-2026,Saffron Lane Bakery,2026-02-23,EUR,42.60,ok,saved,,
+invoice-13.txt,7410,Bluepeak Consulting,2026-01-30,USD,18900.00,ok,saved,,
+invoice-14.txt,RW-0613,Redwood Freight,2026-09-07,VND,23500000.00,ok,saved,,
+invoice-15.txt,,Stonegate Printing,2026-10-12,EUR,560.00,needs_review,saved,,missing invoice_no
+invoice-16.txt,9921,Pinecrest Hardware,,EUR,130.00,needs_review,saved,,missing invoice_date
+invoice-17.txt,6120,Marigold Events,2026-08-08,EUR,,needs_review,saved,,missing total_amount
+invoice-18.txt,4890,Brightwater Supplies Ltd,2030-01-15,USD,330.00,needs_review,saved,,future date
+invoice-19.txt,CN-0071,Kestrel Office Goods,2026-10-20,EUR,-250.00,needs_review,saved,,total not above 0
+invoice-20.txt,INV#4711/A,Lumen Print Works,2026-09-02,EUR,780.00,needs_review,saved,,invalid invoice_no characters
+invoice-21.txt,3150,Sakura Trading Co.,2026-10-01,JPY,150000.00,needs_review,saved,,currency not allowed
+invoice-22.txt,CH-2231,Alpenrose Chocolates,2026-08-14,CHF,640.00,needs_review,saved,,currency not allowed
+invoice-23.txt,UK-5518,Thistledown Books,2026-07-30,GBP,99.00,needs_review,saved,,currency not allowed
+invoice-24.txt,T-1004,Quartz Software Services,2026-11-15,USD,1200.00,ok,saved,,
+invoice-25.txt,INV-2026-0107,Copperleaf Studio,2026-11-18,EUR,3300.00,ok,saved,,
+invoice-26.txt,INV-2026-0042,Kestrel Office Goods,2026-10-05,USD,89.90,ok,duplicate_ignored,invoice-02.txt,
+invoice-27.txt,2026-117,Maple Row Stationery,2026-06-03,EUR,64.20,ok,duplicate_ignored,invoice-07.txt,
+invoice-28.txt,3302,Ironbridge Tools Ltd,2026-03-09,EUR,275.00,ok,duplicate_ignored,invoice-11.txt,
+invoice-29.txt,A9-44,Saffron Lane Bakery,2026-10-31,USD,1875.50,ok,saved,,
+invoice-30.txt,8802,,2026-09-22,USD,410.00,needs_review,saved,,missing supplier_name

@@ -1,0 +1,11 @@
+Saffron Lane Bakery
+Sample Road 22, Sampletown
+
+Invoice number: INV-5-2026
+Invoice date: 23 Feb 2026
+Payment terms: 30 days
+
+Description: Services rendered
+Subtotal: 38.73 EUR
+Tax (10%): 3.87 EUR
+Total: 42.60 EUR

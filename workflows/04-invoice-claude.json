@@ -1,0 +1,457 @@
+{
+  "name": "04-invoice-claude",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        368,
+        16
+      ],
+      "id": "ee1e995b-384c-4a53-8ef9-8c7c4e186702",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/home/node/.n8n-files/invoices/invoice-*.txt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        16
+      ],
+      "id": "2108b0e4-ad4e-47a8-81d8-ed7ed904cfdd",
+      "name": "Read Invoice Files"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        240
+      ],
+      "id": "9a8c6373-204a-412a-b337-ca7faf9549ce",
+      "name": "Extract Text"
+    },
+    {
+      "parameters": {
+        "value": "={{ $json.data }}",
+        "dataPropertyName": "content_hash"
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        624,
+        240
+      ],
+      "id": "202197be-932a-4a1a-9551-230b49456a68",
+      "name": "Hash Text"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ALLOWED = ['EUR', 'USD', 'VND'];\nconst FIELDS = ['invoice_no', 'supplier_name', 'invoice_date', 'currency', 'total_amount'];\nconst today = new Date().toISOString().slice(0, 10);\n\nreturn $input.all().map(item => {\n  const j = item.json;\n\n  // Empty or missing values become null.\n  const v = {};\n  for (const f of FIELDS) {\n    const raw = j[f];\n    v[f] = (raw === undefined || raw === null || String(raw).trim() === '')\n      ? null : String(raw).trim();\n  }\n\n  const problems = [];\n  // Extraction itself failed: status failed, no other rules apply.\n  if (j.extract_error) {\n    return { json: { ...j, ...v, status: 'failed', note: 'extraction failed: ' + j.extract_error } };\n  }\n  \n  const missing = FIELDS.filter(f => v[f] === null);\n  if (missing.length) problems.push('missing ' + missing.join(', '));\n\n  // invoice_date: a real date, not in the future\n  if (v.invoice_date !== null) {\n    const d = new Date(v.invoice_date + 'T00:00:00Z');\n    const real = /^\\d{4}-\\d{2}-\\d{2}$/.test(v.invoice_date)\n      && !isNaN(d) && d.toISOString().slice(0, 10) === v.invoice_date;\n    if (!real) {\n      problems.push('invoice_date not a real date: ' + v.invoice_date);\n      v.invoice_date = null;            // a date column cannot hold bad text\n    } else if (v.invoice_date > today) {\n      problems.push('invoice_date in the future');\n    }\n  }\n\n  // total_amount: a number above 0\n  if (v.total_amount !== null) {\n    const n = Number(v.total_amount);\n    if (!Number.isFinite(n)) {\n      problems.push('total_amount not a number: ' + v.total_amount);\n      v.total_amount = null;\n    } else {\n      if (n <= 0) problems.push('total_amount not above 0');\n      v.total_amount = n;\n    }\n  }\n\n  // invoice_no: letters, digits and dashes only\n  if (v.invoice_no !== null && !/^[A-Za-z0-9-]+$/.test(v.invoice_no)) {\n    problems.push('invoice_no has invalid characters');\n  }\n\n  // currency: one of the allowed list (a wrong currency is reviewed, not dropped)\n  if (v.currency !== null && !ALLOWED.includes(v.currency)) {\n    problems.push('currency not allowed: ' + v.currency);\n  }\n\n  const status = problems.length ? 'needs_review' : 'ok';\n\n  return { json: { ...j, ...v, status, note: problems.length ? problems.join('; ') : null } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        32
+      ],
+      "id": "ea738eaa-b89c-4272-9314-a38ce99527f0",
+      "name": "Validate"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO run_log (document_id, stage, model, success, error_message, duration_ms,\n                     input_tokens, output_tokens, cost_usd, execution_id)\nVALUES ($1::integer, 'claude', $2, $3::boolean, $4, $5::integer,\n        $6::integer, $7::integer, $8::numeric, $9);",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ $json.id, $('Validate').item.json.model, $('Validate').item.json.status !== 'failed', $('Validate').item.json.status === 'failed' ? $('Validate').item.json.note : null, $('Validate').item.json.duration_ms, $('Validate').item.json.input_tokens, $('Validate').item.json.output_tokens, $('Validate').item.json.cost_usd, $execution.id ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1568,
+        -80
+      ],
+      "id": "17168e0c-35f0-4392-98af-f3d39b75c803",
+      "name": "Log run",
+      "credentials": {
+        "postgres": {
+          "id": "PKJAzY5QNdBymWmC",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH ins AS (\n  INSERT INTO documents\n    (content_hash, source_name, status, invoice_no, supplier_name,\n     invoice_date, currency, total_amount, note)\n  VALUES ($1, $2, $3, $4, $5, $6::date, $7, $8::numeric, $9)\n  ON CONFLICT (content_hash) DO UPDATE SET\n    source_name = EXCLUDED.source_name, status = EXCLUDED.status,\n    invoice_no = EXCLUDED.invoice_no, supplier_name = EXCLUDED.supplier_name,\n    invoice_date = EXCLUDED.invoice_date, currency = EXCLUDED.currency,\n    total_amount = EXCLUDED.total_amount, note = EXCLUDED.note, created_at = now()\n  WHERE documents.status = 'failed'\n  RETURNING id\n)\nSELECT id, true AS inserted FROM ins\nUNION ALL\nSELECT id, false AS inserted FROM documents\nWHERE content_hash = $1 AND NOT EXISTS (SELECT 1 FROM ins);",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [$json.content_hash, $json.source_name, $json.status, $json.invoice_no, $json.supplier_name, $json.invoice_date, $json.currency, $json.total_amount, $json.note] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1312,
+        32
+      ],
+      "id": "5351df04-57f1-48e7-8b2d-2cc19c733f6a",
+      "name": "Save Document",
+      "retryOnFail": true,
+      "notesInFlow": false,
+      "credentials": {
+        "postgres": {
+          "id": "PKJAzY5QNdBymWmC",
+          "name": "Postgres account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO run_log (document_id, stage, model, success, error_message, execution_id)\nVALUES (NULL, 'claude', 'NULL', false, $1, $2);",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify($json.error), $execution.id ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1568,
+        112
+      ],
+      "id": "1be22f0e-8fa6-4320-ad2a-e05286fcc496",
+      "name": "Log Failed Run",
+      "credentials": {
+        "postgres": {
+          "id": "PKJAzY5QNdBymWmC",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        848,
+        240
+      ],
+      "id": "04954265-f896-47b1-b2fb-f03eaa7eec13",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cc792b2f-5bc4-4af3-8566-704c383cb5ad",
+              "name": "t0_ms",
+              "value": "={{ Date.now() }}",
+              "type": "number"
+            },
+            {
+              "id": "8a4d975c-d6e2-4e82-ab5d-117a7c8a63f5",
+              "name": "model",
+              "value": "claude-haiku-5-5",
+              "type": "string"
+            },
+            {
+              "id": "8b621900-d2db-4047-9a61-1c94ab6e0c1a",
+              "name": "source_name",
+              "value": "={{ $('Read Invoice Files').item.json.fileName }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1104,
+        416
+      ],
+      "id": "4bb7ebbc-8133-475c-86d9-deb42d462bc3",
+      "name": "Start Timer"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b3f7863e-5422-4873-b9c0-4bf4c3cf62b1",
+              "name": "duration_ms",
+              "value": "={{ Date.now() - $json.t0_ms }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1808,
+        592
+      ],
+      "id": "246310ee-8903-4de4-978a-16e43acc6c7f",
+      "name": "Stop Timer"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// The call failed after all retries (timeout, model not found, Ollama not running).\n// Keep the document, mark the failure.\nconst prev = $('Start Timer').item.json;\nreturn { json: {\n  ...prev,\n  invoice_no: null, supplier_name: null, invoice_date: null, currency: null, total_amount: null,\n  input_tokens: null, output_tokens: null, cost_usd: null,\n  extract_error: 'API error: ' + JSON.stringify($json.error ?? $json),\n} };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        512
+      ],
+      "id": "8fe5a0b1-7f41-4a22-85c6-d59748acb18e",
+      "name": "Mark Failed"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "anthropicApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2026-10-21"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $json.model,\n  max_tokens: 4000,\n  output_config: {\n    effort: 'low',\n    format: {\n      type: 'json_schema',\n      schema: {\n        type: 'object',\n        properties: {\n          invoice_no:    { anyOf: [ { type: 'string' }, { type: 'null' } ] },\n          supplier_name: { anyOf: [ { type: 'string' }, { type: 'null' } ] },\n          invoice_date:  { anyOf: [ { type: 'string' }, { type: 'null' } ] },\n          currency:      { anyOf: [ { type: 'string' }, { type: 'null' } ] },\n          total_amount:  { anyOf: [ { type: 'number' }, { type: 'null' } ] }\n        },\n        required: ['invoice_no', 'supplier_name', 'invoice_date', 'currency', 'total_amount'],\n        additionalProperties: false\n      }\n    }\n  },\n  system: 'You extract fields from one invoice. Rules: invoice_no is the invoice or credit note number exactly as written. supplier_name is the company that issued the invoice, without its address. invoice_date is the issue date, not the due date, written as YYYY-MM-DD; dates written as dd/mm/yyyy are day first. currency is the 3-letter ISO code (a euro sign means EUR, a dollar sign USD, a pound sign GBP). total_amount is the final total including tax, as a plain number without thousands separators, negative for a credit note. If a field is not in the document, use null. Never guess a value.',\n  messages: [ { role: 'user', content: $json.data } ]\n}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1312,
+        416
+      ],
+      "id": "c38eb308-9105-490b-92f9-30d15300508e",
+      "name": "Claude Extract",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "anthropicApi": {
+          "id": "Bny6kWPavAuSnU6t",
+          "name": "Anthropic account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Turns Claude's response into the five fields plus tokens and cost.\nconst PRICES = {                 // USD per million tokens, input / output (check pricing page)\n  'claude-opus-5-5':   [4.00, 20.00],\n  'claude-sonnet-5-5': [2.00, 10.00],\n  'claude-haiku-5-5':  [0.10, 0.50],\n};\nconst res = $json;                              // Claude's response\nconst prev = $('Start Timer').item.json;        // the document as it was before the call\n\nlet fields = {};\nlet extract_error = null;\nconst textBlock = (res.content || []).find(b => b.type === 'text');\nif (res.stop_reason !== 'end_turn' || !textBlock) {\n  extract_error = 'stop_reason ' + res.stop_reason;   // e.g. max_tokens or refusal\n} else {\n  try { fields = JSON.parse(textBlock.text); }\n  catch (e) { extract_error = 'invalid JSON: ' + e.message; }\n}\n\nconst inTok = res.usage ? res.usage.input_tokens : null;\nconst outTok = res.usage ? res.usage.output_tokens : null;\nconst p = PRICES[prev.model];\nconst cost = (p && inTok != null) ? (inTok * p[0] + outTok * p[1]) / 1e6 : null;\n\nreturn { json: {\n  ...prev,\n  invoice_no: fields.invoice_no ?? null,\n  supplier_name: fields.supplier_name ?? null,\n  invoice_date: fields.invoice_date ?? null,\n  currency: fields.currency ?? null,\n  total_amount: fields.total_amount ?? null,\n  input_tokens: inTok,\n  output_tokens: outTok,\n  cost_usd: cost,\n  extract_error,\n} };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        352
+      ],
+      "id": "a9400b3a-304f-45e0-9b96-9e39a3044b48",
+      "name": "Parse Claude Output"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read Invoice Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Invoice Files": {
+      "main": [
+        [
+          {
+            "node": "Extract Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Text": {
+      "main": [
+        [
+          {
+            "node": "Hash Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash Text": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate": {
+      "main": [
+        [
+          {
+            "node": "Save Document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Document": {
+      "main": [
+        [
+          {
+            "node": "Log run",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Validate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Start Timer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Timer": {
+      "main": [
+        [
+          {
+            "node": "Claude Extract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stop Timer": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Failed": {
+      "main": [
+        [
+          {
+            "node": "Stop Timer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Extract": {
+      "main": [
+        [
+          {
+            "node": "Parse Claude Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Claude Output": {
+      "main": [
+        [
+          {
+            "node": "Stop Timer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4287d2f7-fab7-4499-afdc-5171d69b0dd4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9e1c8410edc7b535a5240367f7cceb516968d077430e8eb7eac2c294c522ae2c"
+  },
+  "nodeGroups": [],
+  "id": "MbQizVg4VwUQTkDx",
+  "tags": []
+}

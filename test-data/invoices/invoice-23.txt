@@ -1,0 +1,15 @@
+Thistledown Books - Accounts Receivable
+Sample Road 33, Sampletown
+
+BILL TO: Sample Customer Ltd, Example Road 1, Sampletown
+
+Invoice # UK-5518
+Invoice date: July 30, 2026
+Due date: August 29, 2026
+Purchase order: PO-1023
+
+Subtotal: 90.00 GBP
+Tax: 9.00 GBP
+Amount due: £99.00
+
+Bank: Sample Bank, IBAN XX00 TEST 0000 0000

@@ -1,0 +1,11 @@
+Lumen Print Works
+Sample Road 13, Sampletown
+
+Invoice number: 10023
+Invoice date: 18 September 2026
+Payment terms: 30 days
+
+Description: Services rendered
+Subtotal: 2,227.95 EUR
+Tax (10%): 222.80 EUR
+Total: 2,450.75 EUR

@@ -1,0 +1,5 @@
+Supplier: Quartz Software Services
+Ref: T-1004
+Issued: 2026-11-15
+Amount: 1,200.00
+Currency: USD

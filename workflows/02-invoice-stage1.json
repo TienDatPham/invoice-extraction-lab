@@ -1,0 +1,401 @@
+{
+  "name": "02-invoice-stage1",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ba44cfdb-3c3d-4158-80d6-0658c7ac6b08",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/home/node/.n8n-files/invoices/invoice-*.txt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d8fa1d58-4aa4-4bec-b21b-d503f01b80dd",
+      "name": "Read Invoice Files"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "a4152bbd-ce01-4da2-a277-8a514f103b4e",
+      "name": "Extract Text"
+    },
+    {
+      "parameters": {
+        "value": "={{ $json.data }}",
+        "dataPropertyName": "content_hash"
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        656,
+        0
+      ],
+      "id": "dcdefef7-20b9-4006-982e-e7b5e7051517",
+      "name": "Hash Text"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fef54188-36b7-4ee0-88c1-bf4dde6aa233",
+              "name": "invoice_no",
+              "value": "4711",
+              "type": "string"
+            },
+            {
+              "id": "3dfa7c70-6d2e-4985-819e-49205a056d17",
+              "name": "supplier_name",
+              "value": "ACME Gmbh",
+              "type": "string"
+            },
+            {
+              "id": "4bf30009-2391-4bea-890a-bd9dc4b2e57b",
+              "name": "invoice_date",
+              "value": "2026-11-12",
+              "type": "string"
+            },
+            {
+              "id": "e463b44e-a162-4e7d-b1ac-e999298f9d90",
+              "name": "currency",
+              "value": "=EUR",
+              "type": "string"
+            },
+            {
+              "id": "eac1ab18-2738-488b-8ef5-c4d5a6428d59",
+              "name": "total_amount",
+              "value": "1190",
+              "type": "string"
+            },
+            {
+              "id": "9c3069dc-9902-4ccc-99f8-e248682c1bea",
+              "name": "source_name",
+              "value": "={{ $('Read Invoice Files').item.json.fileName }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1264,
+        208
+      ],
+      "id": "761280bd-58c9-448c-8182-583a7a50acb7",
+      "name": "Stub Extraction"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ALLOWED = ['EUR', 'USD', 'VND'];\nconst FIELDS = ['invoice_no', 'supplier_name', 'invoice_date', 'currency', 'total_amount'];\nconst today = new Date().toISOString().slice(0, 10);\n\nreturn $input.all().map(item => {\n  const j = item.json;\n\n  // Empty or missing values become null.\n  const v = {};\n  for (const f of FIELDS) {\n    const raw = j[f];\n    v[f] = (raw === undefined || raw === null || String(raw).trim() === '')\n      ? null : String(raw).trim();\n  }\n\n  const problems = [];\n  const missing = FIELDS.filter(f => v[f] === null);\n  if (missing.length) problems.push('missing ' + missing.join(', '));\n\n  // invoice_date: a real date, not in the future\n  if (v.invoice_date !== null) {\n    const d = new Date(v.invoice_date + 'T00:00:00Z');\n    const real = /^\\d{4}-\\d{2}-\\d{2}$/.test(v.invoice_date)\n      && !isNaN(d) && d.toISOString().slice(0, 10) === v.invoice_date;\n    if (!real) {\n      problems.push('invoice_date not a real date: ' + v.invoice_date);\n      v.invoice_date = null;            // a date column cannot hold bad text\n    } else if (v.invoice_date > today) {\n      problems.push('invoice_date in the future');\n    }\n  }\n\n  // total_amount: a number above 0\n  if (v.total_amount !== null) {\n    const n = Number(v.total_amount);\n    if (!Number.isFinite(n)) {\n      problems.push('total_amount not a number: ' + v.total_amount);\n      v.total_amount = null;\n    } else {\n      if (n <= 0) problems.push('total_amount not above 0');\n      v.total_amount = n;\n    }\n  }\n\n  // invoice_no: letters, digits and dashes only\n  if (v.invoice_no !== null && !/^[A-Za-z0-9-]+$/.test(v.invoice_no)) {\n    problems.push('invoice_no has invalid characters');\n  }\n\n  // currency: one of the allowed list (a wrong currency is reviewed, not dropped)\n  if (v.currency !== null && !ALLOWED.includes(v.currency)) {\n    problems.push('currency not allowed: ' + v.currency);\n  }\n\n  const status = problems.length ? 'needs_review' : 'ok';\n\n  return { json: { ...j, ...v, status, note: problems.length ? problems.join('; ') : null } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        -176
+      ],
+      "id": "6f75bfce-1563-4528-b088-6339070a0b87",
+      "name": "Validate"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO run_log (document_id, stage, model, success, duration_ms, execution_id)\nVALUES ($1::integer, 'stub', 'stub', true, $2::integer, $3);",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ $json.id, $('Validate').item.json.duration_ms, $execution.id ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1568,
+        -288
+      ],
+      "id": "d42a0d49-02a2-4833-8940-85fbb8258078",
+      "name": "Log run",
+      "credentials": {
+        "postgres": {
+          "id": "PKJAzY5QNdBymWmC",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH ins AS (\n  INSERT INTO documents\n    (content_hash, source_name, status, invoice_no, supplier_name,\n     invoice_date, currency, total_amount, note)\n  VALUES ($1, $2, $3, $4, $5, $6::date, $7, $8::numeric, $9)\n  ON CONFLICT (content_hash) DO NOTHING\n  RETURNING id\n)\nSELECT id, true AS inserted FROM ins\nUNION ALL\nSELECT id, false AS inserted FROM documents\nWHERE content_hash = $1 AND NOT EXISTS (SELECT 1 FROM ins);",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [$json.content_hash, $json.source_name, $json.status, $json.invoice_no, $json.supplier_name, $json.invoice_date, $json.currency, $json.total_amount, $json.note] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1312,
+        -176
+      ],
+      "id": "2f83f473-de20-43f3-8141-aaddc206b82c",
+      "name": "Save Document",
+      "retryOnFail": true,
+      "notesInFlow": false,
+      "credentials": {
+        "postgres": {
+          "id": "PKJAzY5QNdBymWmC",
+          "name": "Postgres account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO run_log (document_id, stage, model, success, error_message, execution_id)\nVALUES (NULL, 'stub', 'stub', false, $1, $2);",
+        "options": {
+          "queryBatching": "independently",
+          "queryReplacement": "={{ [ JSON.stringify($json.error), $execution.id ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1568,
+        -64
+      ],
+      "id": "0e738630-d981-49b9-89be-a5feb2110d92",
+      "name": "Log Failed Run",
+      "credentials": {
+        "postgres": {
+          "id": "PKJAzY5QNdBymWmC",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        880,
+        0
+      ],
+      "id": "faf13419-b3eb-4bbb-afd7-b729d2825e88",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cc792b2f-5bc4-4af3-8566-704c383cb5ad",
+              "name": "t0_ms",
+              "value": "={{ Date.now() }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1072,
+        208
+      ],
+      "id": "d4bc825a-c290-4a7c-9eda-6b093cc9cf29",
+      "name": "Start Timer"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b3f7863e-5422-4873-b9c0-4bf4c3cf62b1",
+              "name": "duration_ms",
+              "value": "={{ Date.now() - $json.t0_ms }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1456,
+        208
+      ],
+      "id": "3c747e60-a428-46b0-9f99-190b6b1de79e",
+      "name": "Stop Timer"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read Invoice Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Invoice Files": {
+      "main": [
+        [
+          {
+            "node": "Extract Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Text": {
+      "main": [
+        [
+          {
+            "node": "Hash Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash Text": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stub Extraction": {
+      "main": [
+        [
+          {
+            "node": "Stop Timer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate": {
+      "main": [
+        [
+          {
+            "node": "Save Document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Document": {
+      "main": [
+        [
+          {
+            "node": "Log run",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Validate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Start Timer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Timer": {
+      "main": [
+        [
+          {
+            "node": "Stub Extraction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stop Timer": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "df138c8b-91cd-47c5-ac8c-c9de86e824f6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9e1c8410edc7b535a5240367f7cceb516968d077430e8eb7eac2c294c522ae2c"
+  },
+  "nodeGroups": [],
+  "id": "ehTEJEC0TSoRdWEz",
+  "tags": []
+}

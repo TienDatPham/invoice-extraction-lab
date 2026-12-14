@@ -1,0 +1,15 @@
+Copperleaf Studio - Accounts Receivable
+Sample Road 20, Sampletown
+
+BILL TO: Sample Customer Ltd, Example Road 1, Sampletown
+
+Invoice # FH-2208
+Invoice date: 27 April 2026
+Due date: 27 May 2026
+Purchase order: PO-1010
+
+Subtotal: 11,272.73 EUR
+Tax: 1,127.27 EUR
+Amount due: €12,400.00
+
+Bank: Sample Bank, IBAN XX00 TEST 0000 0000

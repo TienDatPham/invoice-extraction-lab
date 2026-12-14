@@ -1,0 +1,5 @@
+Supplier: Maple Row Stationery
+Ref: 2026-117
+Issued: 2026-06-03
+Amount: 64.20
+Currency: EUR

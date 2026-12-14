@@ -1,0 +1,49 @@
+# n8n + Postgres for the n8n/Ollama lab (Stage 1, Sat 14 to Sun 15 Nov 2026).
+# Run from this folder:  docker compose up -d
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:5432:5432"   # reachable only from this computer
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"   # n8n editor at http://localhost:5678
+    environment:
+      GENERIC_TIMEZONE: ${TIMEZONE}
+      TZ: ${TIMEZONE}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      # Stage 1: the synthetic invoices, read-only. n8n only reads files under ~/.n8n-files by default.
+      - ./test-data/invoices:/home/node/.n8n-files/invoices:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Stage 2: local LLM, CPU only. n8n reaches it at http://ollama:11434 (GUIDE.md Part 6).
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:11434:11434"   # reachable only from this computer
+    volumes:
+      - ollama_data:/root/.ollama  # downloaded models live here
+
+volumes:
+  postgres_data:
+  n8n_data:
+  ollama_data:

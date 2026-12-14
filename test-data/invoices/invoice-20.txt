@@ -1,0 +1,11 @@
+Lumen Print Works
+Sample Road 30, Sampletown
+
+Invoice number: INV#4711/A
+Invoice date: 2 September 2026
+Payment terms: 30 days
+
+Description: Services rendered
+Subtotal: 709.09 EUR
+Tax (10%): 70.91 EUR
+Total: 780.00 EUR
