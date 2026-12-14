@@ -182,7 +182,7 @@ def render(doc):
 
 
 def judge(no, sup, iso, total, cur):
-    """Apply the SCOPE.md rules. Returns (status, note)."""
+    """Apply the validation rules. Returns (status, note)."""
     fails = []
     missing = [name for name, v in (("invoice_no", no), ("supplier_name", sup),
                                     ("invoice_date", iso), ("currency", cur),

@@ -34,7 +34,7 @@ services:
       postgres:
         condition: service_healthy
 
-  # Stage 2: local LLM, CPU only. n8n reaches it at http://ollama:11434 (GUIDE.md Part 6).
+  # Stage 2: local LLM, CPU only. n8n reaches it at http://ollama:11434.
   ollama:
     image: ollama/ollama:latest
     restart: unless-stopped

@@ -1,7 +1,5 @@
 # Evaluation report: local and hosted LLM for invoice extraction
 
-> Sections 1 to 8 were drafted from `results/stage2-ollama.md`, `results/stage3-claude.md` and `results/comparison.md`. Section 9 (conclusion) is for the author to write. Read every sentence against those files, then delete this note.
-
 ## 1. Question
 Can a small local model (Ollama, `gemma3:4b`) replace a hosted model (Claude Haiku 5.5) for extracting five fields from invoice text, and what does it cost in accuracy and speed?
 
@@ -40,7 +38,7 @@ The files use five layouts (plain invoice, invoice with subtotal and tax, an ema
 - Average and slowest time per document, tokens, and cost (from the run log).
 - How many documents were sent to review.
 
-Validation rules: all five fields present; invoice date is a real date and not in the future; total above 0; currency is EUR, USD or VND; invoice number has only letters, digits and dashes. Any failed rule gives `needs_review`. (Source: `SCOPE.md`, sections 3 and 6.)
+Validation rules: all five fields present; invoice date is a real date and not in the future; total above 0; currency is EUR, USD or VND; invoice number has only letters, digits and dashes. Any failed rule gives `needs_review`.
 
 ## 5. Results
 The Ollama figures were taken before one row was corrected by hand, so they measure the model.
@@ -91,5 +89,5 @@ Claude made no mistakes on the 27 checked documents. Ollama made four, and in ea
 - The decision for which model to use depends on the situation:
     - If the documents can leave the machine: hosted model (Claude) - more accurate, faster and very small cost
     - If the documents must stay in the machine: local model (Ollama) - usable for some field, need extra rule/ human review
-- All mistakes of the local models are about supplier name, with the accuracy of 88.9%. The result comes from limited runs, only 1 local model on 1 machine with small set of synthetic test data -> It shows direction, not guarantee that hosted model better than local one.
+- The local model's main mistake was the supplier name (88.9% accuracy); Claude had none. The result comes from limited runs, only 1 local model on 1 machine with small set of synthetic test data -> It shows direction, not guarantee that hosted model better than local one.
 - Next test: add rules; larger local model; harder documents

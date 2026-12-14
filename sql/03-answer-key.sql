@@ -1,5 +1,5 @@
--- Answer key table and accuracy views (GUIDE.md Part 6). Safe to run more than once. Plain ASCII on purpose.
--- Load the CSV afterwards (see GUIDE.md Step 42); this file only creates the structures.
+-- Answer key table and accuracy views. Safe to run more than once. Plain ASCII on purpose.
+-- Load the CSV afterwards; this file only creates the structures.
 
 CREATE TABLE IF NOT EXISTS answer_key (
   file             text PRIMARY KEY,

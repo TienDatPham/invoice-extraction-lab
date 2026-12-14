@@ -42,7 +42,7 @@ Sources: the mismatch list in `stage2-ollama.md`, the key rows in `answer-key.cs
 - Cost: Claude's measured cost per document is $0.000109, so about $0.11 per 1000 documents. Ollama has no per-call cost (electricity is not measured).
 - This assumes the time per document stays the same. It ignores rate limits, longer documents and changes in price.
 
-## What this table cannot tell you (draft by Claude, edit it)
+## What this table cannot tell you
 - One run per model. Run-to-run variation is not measured: the two Ollama 5-file runs wrote 363 and 360 tokens with `temperature: 0`, so the local model does not give identical output every time.
 - Only the smallest Claude model was tested; a bigger one was not run.
 - One local model on one machine (laptop, Docker, CPU).

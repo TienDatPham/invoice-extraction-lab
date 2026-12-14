@@ -1,4 +1,4 @@
--- Metrics per run (GUIDE.md Part 5). Safe to run more than once. Plain ASCII on purpose.
+-- Metrics per run. Safe to run more than once. Plain ASCII on purpose.
 
 -- One workflow execution = one run. All run_log rows of an execution share its id.
 ALTER TABLE run_log ADD COLUMN IF NOT EXISTS execution_id text;

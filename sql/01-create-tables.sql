@@ -1,4 +1,4 @@
--- Tables for the invoice pipeline, as designed in SCOPE.md section 5.
+-- Tables for the invoice pipeline.
 -- Safe to run more than once (IF NOT EXISTS). Plain ASCII on purpose.
 
 CREATE TABLE IF NOT EXISTS documents (

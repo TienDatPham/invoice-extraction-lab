@@ -12,7 +12,7 @@ Everything here is invented: suppliers, addresses, invoice numbers, amounts and 
 | --- | --- |
 | `file` | the invoice file |
 | `invoice_no`, `supplier_name`, `invoice_date`, `currency`, `total_amount` | the correct extraction. Empty means the value is not in the document. Dates are `YYYY-MM-DD`, currency is a 3-letter code, `total_amount` always has 2 decimals. |
-| `expected_status` | the status the validation rules in `SCOPE.md` should give: `ok` or `needs_review` |
+| `expected_status` | the status the validation rules in `../REPORT.md` (section 4) should give: `ok` or `needs_review` |
 | `expected_outcome` | `saved` (a row is written) or `duplicate_ignored` (identical text to an earlier file, so no second row) |
 | `duplicate_of` | for duplicates, the earlier file with identical text |
 | `expected_note` | the reason in plain words, for rows that are not `ok` (a suggestion, not a fixed text) |
@@ -35,7 +35,7 @@ Everything here is invented: suppliers, addresses, invoice numbers, amounts and 
 - Subtotal, tax and due date appear next to the real total and invoice date. The key always uses the grand total and the invoice (issue) date.
 
 ## Regenerating the files
-The script holds the data for all 30 invoices in one list (`DOCS`) and writes the files and the key from it, so they always match. It applies the validation rules from `../SCOPE.md` in the function `judge`, and the date rule uses `TODAY = date(2026, 11, 21)`.
+The script holds the data for all 30 invoices in one list (`DOCS`) and writes the files and the key from it, so they always match. It applies the validation rules from `../REPORT.md` (section 4) in the function `judge`, and the date rule uses `TODAY = date(2026, 11, 21)`.
 
 ```powershell
 py -I generate_invoices.py .
@@ -47,6 +47,6 @@ py -I generate_invoices.py .
 
 ## Notes and limits
 - The key was generated from the same data as the files, so it matches them exactly. Author read files 17, 21 and 30 on 21 Nov 2026 and found the validation outcomes correct.
-- Statuses follow the rules in `../SCOPE.md` (section 3). If you change a rule, the key must change too.
+- Statuses follow the rules in `../REPORT.md` (section 4). If you change a rule, the key must change too.
 - The future date is set in 2030 so the key stays valid for years.
 - The duplicate files are byte-identical copies, so they have the same content hash.
