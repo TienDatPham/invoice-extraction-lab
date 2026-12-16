@@ -1,0 +1,11 @@
+﻿
+claude-haiku-5-5: 27 documents
+  invoice_no     100.0%
+  supplier_name  100.0%
+  invoice_date   100.0%
+  currency       100.0%
+  total_amount   100.0%
+  all            100.0%
+  status         100.0%
+  avg 1610 ms, slowest 2377 ms, tokens 20809 / 1735, cost $0.002948
+  mismatches: none

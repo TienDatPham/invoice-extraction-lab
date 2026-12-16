@@ -1,0 +1,12 @@
+{
+    "type": "object",
+    "properties": {
+        "invoice_no":    { "anyOf": [ { "type": "string" }, { "type": "null" } ] },
+        "supplier_name": { "anyOf": [ { "type": "string" }, { "type": "null" } ] },
+        "invoice_date":  { "anyOf": [ { "type": "string" }, { "type": "null" } ] },
+        "currency":      { "anyOf": [ { "type": "string" }, { "type": "null" } ] },
+        "total_amount":  { "anyOf": [ { "type": "number" }, { "type": "null" } ] }
+    },
+    "required": ["invoice_no", "supplier_name", "invoice_date", "currency", "total_amount"],
+    "additionalProperties": false
+}

@@ -52,3 +52,15 @@ The table follows the nodes of the workflow `workflows/04-invoice-claude.json`. 
 **The idea in one sentence:** the LLM is used only where the input varies in form, and everything around it is exact rules, because the model can be wrong and the rules check it.
 
 **What the rules cannot do.** They catch values that cannot be right (a negative total) but not values that look right and are wrong (a customer's name returned as the supplier). In the Ollama run, three such documents were saved as `ok` (see `REPORT.md`, sections 6 and 7).
+
+## Run it without n8n
+
+`eval/run_eval.py` sends the 27 test invoices to Claude with the same prompt and JSON schema as the workflow, applies the same validation rules, and scores the result against `test-data/answer-key.csv`.
+
+```powershell
+py -m pip install -r eval\requirements.txt
+$env:ANTHROPIC_API_KEY = "sk-ant-..."   # your key, for this window only; never put it in a file
+py eval\run_eval.py                     # default model claude-haiku-5-5; or: py eval\run_eval.py <model>
+```
+
+A full run costs about $0.003. It prints the accuracy per field, the status accuracy, time per document, tokens, cost and the list of mismatching files.
